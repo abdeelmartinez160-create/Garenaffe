@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Programa de Creadores FF | Rangos y Stickers</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body {
+      background-color: #070709;
+      color: #ffffff;
+      background-image: radial-gradient(circle at top, #1f1809 0%, #070709 65%);
+      min-height: 100vh;
+      padding: 20px 15px 50px;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+
+    /* Encabezado estilo Garena */
+    .header {
+      text-align: center;
+      padding: 25px 15px;
+      border-bottom: 1px solid #2a2416;
+      margin-bottom: 25px;
+    }
+    .badge-v {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffd700, #ff8c00);
+      color: #000;
+      font-weight: 900;
+      font-size: 18px;
+      width: 34px;
+      height: 34px;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      margin-bottom: 10px;
+      box-shadow: 0 0 15px rgba(255, 180, 0, 0.6);
+    }
+    .header h1 {
+      font-size: 26px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      background: linear-gradient(90deg, #fff, #ffd700, #ff9900);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header p { color: #a0a0ab; font-size: 14px; margin-top: 6px; }
+
+    /* Panel de control del creador */
+    .panel {
+      background: #111116;
+      border: 1px solid #2b2618;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 28px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+    }
+    .panel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .rango-actual-tag {
+      background: rgba(255, 196, 0, 0.15);
+      border: 1px solid #ffc400;
+      color: #ffd700;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .vistas-counter { font-size: 15px; color: #ddd; }
+    .vistas-counter span { color: #ffd700; font-weight: 900; font-size: 19px; }
+
+    .form-video {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .form-video input {
+      flex: 1;
+      min-width: 140px;
+      background: #1a1a22;
+      border: 1px solid #333;
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .form-video input:focus { outline: none; border-color: #ffd700; }
+    .btn-gold {
+      background: linear-gradient(135deg, #ffd700, #ff8800);
+      color: #000;
+      font-weight: 800;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+    .btn-gold:active { transform: scale(0.97); }
+
+    /* Cuadrícula de los 3 Rangos */
+    .rangos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .rango-card {
+      background: #101015;
+      border: 1px solid #262630;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      position: relative;
+      transition: 0.3s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .rango-card.activo {
+      border: 2px solid #ffd700;
+      box-shadow: 0 0 25px rgba(255, 200, 0, 0.25);
+      background: linear-gradient(180deg, #1a160c 0%, #101015 100%);
+    }
+    .estado-pill {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: #22222b;
+      color: #888;
+    }
+    .rango-card.activo .estado-pill {
+      background: #ffd700;
+      color: #000;
+    }
+    .rango-titulo {
+      font-size: 20px;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-top: 8px;
+      letter-spacing: 1px;
+    }
+    .rango-meta {
+      color: #ffb700;
+      font-size: 13px;
+      font-weight: bold;
+      margin: 5px 0 15px;
+    }
+
+    /* Caja del Sticker Exclusivo de cada rango */
+    .sticker-box {
+      background: radial-gradient(circle, #22222c 0%, #0c0c10 100%);
+      border: 1px dashed #3d3828;
+      border-radius: 12px;
+      padding: 15px 10px;
+      margin-bottom: 15px;
+    }
+    .rango-card.activo .sticker-box {
+      border-color: #ffd700;
+      background: radial-gradient(circle, #2e2510 0%, #0d0c0a 100%);
+    }
+    .sticker-box svg {
+      width: 115px;
+      height: 115px;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.8));
+    }
+    .sticker-nombre {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 8px;
+      text-transform: uppercase;
+    }
+    .sticker-desc {
+      font-size: 11px;
+      color: #999;
+      margin-top: 3px;
+    }
+
+    /* Botón de descarga del sticker */
+    .btn-sticker {
+      width: 100%;
+      padding: 11px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      border: none;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    .btn-locked {
+      background: #1e1e26;
+      color: #666;
+      cursor: not-allowed;
+    }
+    .btn-unlocked {
+      background: linear-gradient(90deg, #ff3b30, #ff9500);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(255, 80, 0, 0.4);
+    }
+    .btn-unlocked:hover { opacity: 0.9; }
+
+    /* Lista de videos subidos */
+    .videos-lista {
+      margin-top: 15px;
+      border-top: 1px solid #222;
+      padding-top: 10px;
+      font-size: 12px;
+      color: #aaa;
+    }
+    .video-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid #1a1a22;
+    }
+    .video-item a { color: #ffd700; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Encabezado oficial estilo Garena -->
+  <div class="header">
+    <div class="badge-v">V</div>
+    <h1>Creadores Free Fire</h1>
+    <p>Sube tus videos de TikTok o YouTube, sube de rango y descarga stickers facheros para tus ediciones</p>
+  </div>
+
+  <!-- Panel para sumar vistas y subir de rango -->
+  <div class="panel">
+    <div class="panel-top">
+      <div class="rango-actual-tag" id="badgeRangoActual">Rango: Aspirante (0 Vistas)</div>
+      <div class="vistas-counter">Vistas Totales: <span id="totalVistas">0</span></div>
+    </div>
+
+    <div class="form-video">
+      <input type="text" id="linkVideo" placeholder="Pega enlace de TikTok o YouTube...">
+      <input type="number" id="vistasVideo" placeholder="Vistas del video (ej. 5000)">
+      <button class="btn-gold" onclick="agregarVideo()">Registrar Video</button>
+    </div>
+
+    <div class="videos-lista" id="listaVideos"></div>
+  </div>
+
+  <!-- LOS 3 RANGOS CON SU STICKER EXCLUSIVO -->
+  <div class="rangos-grid">
+
+    <!-- RANGO 1: MINI INFLUENCER -->
+    <div class="rango-card" id="card-1">
+      <div>
+        <span class="estado-pill" id="estado-1">BLOQUEADO</span>
+        <div class="rango-titulo" style="color: #00e5ff;">Mini Influencer</div>
+        <div class="rango-meta">Requisito: 1,000 Vistas</div>
+
+        <div class="sticker-box">
+          <svg id="svg-sticker-1" viewBox="0 0 200 200" xmlns="http://w3.org">
+            <defs>
+              <linearGradient id="fireGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff2a00"/>
+                <stop offset="100%" stop-color="#ffae00"/>
+              </linearGradient>
+            </defs>
+            <circle cx="100" cy="100" r="88" fill="#14141c" stroke="url(#fireGrad)" stroke-width="10"/>
+            <line x1="100" y1="15" x2="100" y2="45" stroke="#ff3b30" stroke-width="6" stroke-linecap="round"/>
+            <line x1="100" y1="155" x2="100" y2="185" stroke="#ff3b30" stroke-width="6" stroke-linecap="round"/>
+            <line x1="15" y1="100" x2="45" y2="100" stroke="#ff3b30" stroke-width="6" stroke-linecap="round"/>
+            <line x1="155" y1="100" x2="185" y2="100" stroke="#ff3b30" stroke-width="6" stroke-linecap="round"/>
+            <path d="M65 95 C65 60, 135 60, 135 95 C135 112, 122 120, 120 135 L80 135 C78 120, 65 112, 65 95 Z" fill="#ffffff"/>
+            <circle cx="85" cy="95" r="10" fill="#ff2a00"/>
+            <circle cx="115" cy="95" r="10" fill="#ff2a00"/>
+            <polygon points="100,105 94,116 106,116" fill="#14141c"/>
+            <rect x="86" y="125" width="6" height="12" fill="#14141c"/>
+            <rect x="97" y="125" width="6" height="12" fill="#14141c"/>
+            <rect x="108" y="125" width="6" height="12" fill="#14141c"/>
+            <rect x="30" y="148" width="140" height="28" rx="8" fill="url(#fireGrad)"/>
+            <text x="100" y="167" font-family="Arial, sans-serif" font-weight="900" font-size="16" fill="#000" text-anchor="middle">HEADSHOT KILL</text>
+          </svg>
+          <div class="sticker-nombre">Sticker: Eliminación Roja</div>
+          <div class="sticker-desc">Ideal para clips de tiros a la cabeza en CapCut</div>
+        </div>
+      </div>
+      <button class="btn-sticker btn-locked" id="btn-1" onclick="descargarSticker('svg-sticker-1', 'Sticker_Eliminacion_FF.png')">🔒 Faltan Vistas</button>
+    </div>
+
+    <!-- RANGO 2: CREADOR -->
+    <div class="rango-card" id="card-2">
+      <div>
+        <span class="estado-pill" id="estado-2">BLOQUEADO</span>
+        <div class="rango-titulo" style="color: #ff9500;">Creador</div>
+        <div class="rango-meta">Requisito: 10,000 Vistas</div>
+
+        <div class="sticker-box">
+          <svg id="svg-sticker-2" viewBox="0 0 200 200" xmlns="http://w3.org">
+            <circle cx="100" cy="100" r="88" fill="#1a1608" stroke="#ffd700" stroke-width="10"/>
